@@ -7,6 +7,16 @@ import { consultar, HttpError, numero, texto, transaccion } from '../utils.js';
 
 const router = Router();
 
+function ubicacion(valor: unknown) {
+  if (!valor || typeof valor !== 'object') return null;
+  const { lat, lng, precision } = valor as Record<string, unknown>;
+  return {
+    lat: Math.round(numero(lat, 'La latitud', -90, 90) * 1e7) / 1e7,
+    lng: Math.round(numero(lng, 'La longitud', -180, 180) * 1e7) / 1e7,
+    precision: precision == null ? null : Math.min(65535, Math.round(numero(precision, 'La precisión', 0, 1e6))),
+  };
+}
+
 router.get('/negocios', requiere('cliente'), async (_req, res) => {
   const filas = await consultar(`
     SELECT s.*, (SELECT MIN(base_price) FROM services
@@ -50,6 +60,8 @@ router.post('/pedidos', requiere('cliente'), async (req: AuthRequest, res) => {
     direccion = `${texto(b.direccion, 'dirección', 190)}, ${zona}`;
     referencia = texto(b.referencia, 'referencia', 255);
   }
+  // Ubicacion GPS opcional: solo se guarda si llegan ambas coordenadas validas
+  const gps = modalidad === 'domicilio' ? ubicacion(b.ubicacion) : null;
   const metodo = ['qr', 'efectivo', 'tarjeta', 'transferencia'].includes(b.metodo_pago) ? b.metodo_pago : 'efectivo';
   const notas = String(b.notas ?? '').trim().slice(0, 1000);
 
@@ -99,6 +111,9 @@ router.post('/pedidos', requiere('cliente'), async (req: AuthRequest, res) => {
         pickup_address: direccion,
         delivery_address: direccion,
         pickup_reference: referencia,
+        latitude: gps?.lat ?? null,
+        longitude: gps?.lng ?? null,
+        location_accuracy_m: gps?.precision ?? null,
       }]);
     await conn.query('INSERT INTO order_items SET ?', [{
       order_id: nuevo.insertId,

@@ -21,6 +21,7 @@ function Ruta({ p }: { p: Pedido }) {
       <div style={{ marginTop: '0.6rem' }}>🅰️ <strong>Desde:</strong> {esRecojo(p) ? cliente : local}</div>
       <div>🅱️ <strong>Hasta:</strong> {esRecojo(p) ? local : cliente}</div>
       {p.referencia && <div>📌 <strong>Referencia del cliente:</strong> {p.referencia}</div>}
+      {p.ubicacion && <div>🛰️ <strong>Ubicación GPS del cliente</strong> (±{p.ubicacion.precision ?? '?'} m)</div>}
       <div>{detalle(p)}{esRecojo(p) ? '' : p.saldo === 0 ? ' • Ya está pagado'
         : p.metodo_pago === 'efectivo' ? ` • Cobrar ${bs(p.saldo)} en efectivo`
           : ` • Pago por ${NOMBRE_PAGO[p.metodo_pago]}: lo verifica la lavandería`}</div>
@@ -67,9 +68,9 @@ export default function Delivery({ usuario, avisar, cambiarEstado }: Props) {
               <span className="delivery-pay-badge">+{bs(p.pago_delivery)}</span>
             </div>
             <Ruta p={p} />
-            <Mapa direccion={p.direccion_entrega} />
+            <Mapa direccion={p.direccion_entrega} ubicacion={p.ubicacion} />
             <div className="order-actions" style={{ flexWrap: 'wrap' }}>
-              <a className="btn-secondary btn-sm" href={enlaceMapa(p.direccion_entrega)} target="_blank" rel="noreferrer">Abrir en Google Maps</a>
+              <a className="btn-secondary btn-sm" href={enlaceMapa(p.direccion_entrega, p.ubicacion)} target="_blank" rel="noreferrer">{p.ubicacion ? '🧭 Cómo llegar (GPS)' : 'Abrir en Google Maps'}</a>
               <Contacto nombre="Cliente" telefono={p.cliente_telefono} />
               <Contacto nombre="Lavandería" telefono={p.telefono_negocio} />
             </div>

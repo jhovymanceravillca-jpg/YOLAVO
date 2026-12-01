@@ -78,7 +78,7 @@ export default function Cliente({ usuario, avisar, cambiarEstado }: Props) {
                   ))}
                 </ul>
               )}
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{p.modalidad === 'local' ? '🏪 Dejas y recoges en el local' : `📍 ${p.direccion_entrega}`}</p>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{p.modalidad === 'local' ? '🏪 Dejas y recoges en el local' : `📍 ${p.direccion_entrega}${p.ubicacion ? ' · 🛰️ con GPS' : ''}`}</p>
               {p.estado !== 'cancelado' && <PagoCliente pedido={p} avisar={avisar} alCambiar={() => void pedidos.recargar()} />}
               {p.estado !== 'entregado' && p.estado !== 'cancelado' && (
                 <div className="order-actions" style={{ flexWrap: 'wrap' }}>

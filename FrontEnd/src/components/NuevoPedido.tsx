@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { api, mensajeError, useDatos } from '../api';
 import { bs, NOMBRE_PAGO, ZONAS } from '../formato';
 import { Mapa, SelectorZona } from './Comunes';
-import type { Avisar, Catalogo, MetodoPago, Negocio } from '../types';
+import { obtenerUbicacion } from '../gps';
+import type { Avisar, Catalogo, MetodoPago, Negocio, Ubicacion } from '../types';
 
 interface Props {
   negocio: Negocio;
@@ -25,6 +26,8 @@ export default function NuevoPedido({ negocio, direccionInicial, alCerrar, alCre
   const [notas, setNotas] = useState('');
   const [metodo, setMetodo] = useState<MetodoPago>('efectivo');
   const [enviando, setEnviando] = useState(false);
+  const [ubicacion, setUbicacion] = useState<Ubicacion | null>(null);
+  const [buscandoGps, setBuscandoGps] = useState(false);
 
   if (!datos) return null;
 
@@ -39,6 +42,19 @@ export default function NuevoPedido({ negocio, direccionInicial, alCerrar, alCre
   const total = (fijo ? 1 : cantidad) * servicio.precio
     + datos.servicios.filter((s) => s.extra && extras.includes(s.id)).reduce((t, s) => t + s.precio, 0);
 
+  const usarGps = async () => {
+    setBuscandoGps(true);
+    try {
+      const punto = await obtenerUbicacion();
+      setUbicacion(punto);
+      avisar(`Ubicación GPS guardada (±${punto.precision} m)`, '🛰️');
+    } catch (error) {
+      avisar(error instanceof Error ? error.message : 'No se pudo obtener tu ubicación', '⚠️');
+    } finally {
+      setBuscandoGps(false);
+    }
+  };
+
   const confirmar = async (e: FormEvent) => {
     e.preventDefault();
     setEnviando(true);
@@ -46,6 +62,7 @@ export default function NuevoPedido({ negocio, direccionInicial, alCerrar, alCre
       const res = await api.post('/pedidos', {
         negocio_id: negocio.id, servicio_id: servicio.id, prenda_id: prendaId, cantidad, extras,
         modalidad, direccion, zona, referencia, notas, metodo_pago: metodo,
+        ubicacion: modalidad === 'domicilio' ? ubicacion : null,
       });
       avisar(`Pedido #${res.data.id} registrado`, '🧺');
       alCrear();
@@ -117,7 +134,24 @@ export default function NuevoPedido({ negocio, direccionInicial, alCerrar, alCre
               <div className="form-group">
                 <label className="form-label" htmlFor="referencia">Referencia para el repartidor</label>
                 <input id="referencia" className="input-field" required value={referencia} placeholder="Color de la puerta, qué hay al lado…" onChange={(e) => setReferencia(e.target.value)} />
-                {direccion && zona && <div style={{ marginTop: '0.5rem' }}><Mapa direccion={`${direccion}, ${zona}`} /></div>}
+              </div>
+              <div className="form-group gps-box">
+                <span className="form-label">🛰️ Ubicación exacta (opcional)</span>
+                {ubicacion ? (
+                  <>
+                    <p className="gps-ok">✅ GPS guardado · precisión ±{ubicacion.precision} m</p>
+                    <Mapa direccion={`${direccion}, ${zona}`} ubicacion={ubicacion} abiertoInicial />
+                    <button type="button" className="btn-ghost btn-sm" onClick={() => setUbicacion(null)}>✕ Quitar ubicación</button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="btn-secondary btn-sm" disabled={buscandoGps} onClick={() => void usarGps()}>
+                      {buscandoGps ? 'Buscando señal GPS…' : '📍 Usar mi ubicación actual'}
+                    </button>
+                    <p className="gps-nota">El repartidor llegará al punto exacto. Si no la compartes, se usa la dirección escrita.</p>
+                    {direccion && zona && <Mapa direccion={`${direccion}, ${zona}`} />}
+                  </>
+                )}
               </div>
             </>
           )}

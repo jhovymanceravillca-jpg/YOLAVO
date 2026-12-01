@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { NOMBRE_ESTADO } from '../formato';
-import type { Estado } from '../types';
+import { NOMBRE_ESTADO, urlMapaEmbebido } from '../formato';
+import type { Estado, Ubicacion } from '../types';
 
 export function Titulo({ icono, texto, nota, children }: { icono: string; texto: string; nota?: string; children?: ReactNode }) {
   return (
@@ -59,18 +59,18 @@ export function Cargando({ error }: { error: string }) {
   );
 }
 
-/** Mapa de Google (necesita internet). Se carga solo al pedirlo para no frenar la pagina */
-export function Mapa({ direccion }: { direccion: string }) {
-  const [abierto, setAbierto] = useState(false);
-  const consulta = encodeURIComponent(`${direccion}, Cochabamba, Bolivia`);
+/** Mapa de Google (necesita internet). Se carga solo al pedirlo para no frenar la pagina.
+ *  Si el pedido tiene ubicacion GPS, el mapa marca ese punto exacto. */
+export function Mapa({ direccion, ubicacion, abiertoInicial = false }: { direccion: string; ubicacion?: Ubicacion | null; abiertoInicial?: boolean }) {
+  const [abierto, setAbierto] = useState(abiertoInicial);
   return (
     <div>
       <button type="button" className="btn-ghost btn-sm" onClick={() => setAbierto(!abierto)}>
-        {abierto ? '✕ Ocultar mapa' : '🗺️ Ver mapa'}
+        {abierto ? '✕ Ocultar mapa' : ubicacion ? '🛰️ Ver ubicación GPS' : '🗺️ Ver mapa'}
       </button>
       {abierto && (
         <iframe title={`Mapa de ${direccion}`} loading="lazy" className="mapa"
-          src={`https://maps.google.com/maps?q=${consulta}&z=16&output=embed`} />
+          src={urlMapaEmbebido(direccion, ubicacion)} />
       )}
     </div>
   );

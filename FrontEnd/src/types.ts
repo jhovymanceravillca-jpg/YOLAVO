@@ -39,6 +39,9 @@ export interface Negocio {
   icono: string;
 }
 
+/** Coordenadas tomadas con el GPS del navegador; precision en metros */
+export interface Ubicacion { lat: number; lng: number; precision: number | null }
+
 export interface Pedido {
   id: number;
   cliente_nombre: string;
@@ -64,6 +67,7 @@ export interface Pedido {
   estado: Estado;
   metodo_pago: MetodoPago;
   direccion_entrega: string;
+  ubicacion: Ubicacion | null;
   notas: string;
   fecha: string;
 }

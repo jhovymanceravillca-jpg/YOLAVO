@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "node dev.mjs",
+    "celular": "node dev.mjs --https",
     "instalar": "npm install --prefix Backend && npm install --prefix FrontEnd"
   }
 }

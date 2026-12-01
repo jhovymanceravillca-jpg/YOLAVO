@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 // Se puede cambiar con VITE_API_URL en un archivo .env del frontend
 export const api = axios.create({
-  // Usa el mismo equipo desde el que se abrio la pagina (sirve en la PC y en el celular)
-  baseURL: import.meta.env.VITE_API_URL ?? `http://${window.location.hostname}:3001/api`,
+  // Vite reenvia /api al backend (puerto 3001): sirve en la PC y en el celular, con http o https
+  baseURL: import.meta.env.VITE_API_URL ?? '/api',
   timeout: 10000,
 });
 

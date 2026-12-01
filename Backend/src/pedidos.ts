@@ -75,6 +75,9 @@ export async function listarPedidos(condicion: string, params: unknown[]) {
       estado: ESTADOS[f.status as EstadoDb],
       metodo_pago: f.payment_method,
       direccion_entrega: f.delivery_address,
+      ubicacion: f.latitude != null && f.longitude != null
+        ? { lat: Number(f.latitude), lng: Number(f.longitude), precision: f.location_accuracy_m }
+        : null,
       referencia: f.pickup_reference,
       notas: f.notes || '',
       fecha: f.received_at,

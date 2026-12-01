@@ -1,4 +1,4 @@
-import type { Estado, Pedido } from './types';
+import type { Estado, Pedido, Ubicacion } from './types';
 
 export const bs = (monto: number) => `Bs ${monto.toFixed(2)}`;
 
@@ -55,5 +55,12 @@ export const quePasa = (p: Pedido) => {
   return QUE_PASA[p.estado];
 };
 
-export const enlaceMapa = (direccion: string) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${direccion}, Cochabamba, Bolivia`)}`;
+// Con GPS se usa el punto exacto; sin GPS, se busca la direccion escrita
+const destino = (direccion: string, ubicacion?: Ubicacion | null) =>
+  ubicacion ? `${ubicacion.lat},${ubicacion.lng}` : `${direccion}, Cochabamba, Bolivia`;
+
+export const enlaceMapa = (direccion: string, ubicacion?: Ubicacion | null) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino(direccion, ubicacion))}`;
+
+export const urlMapaEmbebido = (direccion: string, ubicacion?: Ubicacion | null) =>
+  `https://maps.google.com/maps?q=${encodeURIComponent(destino(direccion, ubicacion))}&z=17&output=embed`;
